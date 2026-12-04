@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kräuter Liste</title>
+  <meta name="theme-color" content="#E4EAE0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#142019" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="kopf">
+    <svg class="zweig" viewBox="0 0 120 160" aria-hidden="true"><path d="M60 158C60 110 58 60 62 4" /><path d="M61 120c-18-4-30-16-34-34 18 2 30 14 34 34zM61 120c18-6 28-18 30-36-17 4-28 16-30 36zM60 82c-15-4-25-15-28-30 15 2 25 13 28 30zM61 82c15-5 24-15 26-31-15 4-24 14-26 31zM61 46c-11-4-18-12-20-24 11 2 18 10 20 24zM61 46c11-4 17-12 19-24-11 3-17 11-19 24z"/></svg>
+    <h1>Kräuter Liste</h1>
+    <p class="untertitel">Filme, Serien und Essen in Berlin, die du nicht verpassen solltest.</p>
+    <p class="zaehler" id="zaehler"></p>
+  </header>
+
+  <nav class="reiter" role="tablist" aria-label="Kategorie">
+    <button role="tab" data-tab="alle">Alles</button>
+    <button role="tab" data-tab="film">Filme</button>
+    <button role="tab" data-tab="serie">Serien</button>
+    <button role="tab" data-tab="essen">Essen</button>
+  </nav>
+
+  <main>
+    <div class="werkzeug">
+      <label class="suche">
+        <span class="sr">Suchen</span>
+        <input id="suche" type="search" placeholder="Suchen …" autocomplete="off">
+      </label>
+      <button class="knopf zufall" id="zufall-knopf">🎲 Zufall</button>
+      <button class="knopf" id="neu-knopf">+ Neu</button>
+    </div>
+
+    <div class="filter" id="filter" aria-label="Filter"></div>
+
+    <div class="ansicht" id="ansicht" hidden>
+      <button data-ansicht="liste" aria-pressed="true">Liste</button>
+      <button data-ansicht="karte" aria-pressed="false">Karte</button>
+    </div>
+
+    <div id="karte" class="karte" hidden></div>
+    <ul id="liste" class="liste"></ul>
+    <p id="leer" class="leer" hidden></p>
+  </main>
+
+  <footer class="fuss">
+    <p>Abgehakte und neue Einträge speichert erst mal nur dieser Browser. Damit sie auf allen Geräten auftauchen: Liste exportieren und die Datei auf GitHub als neue data.js hochladen.</p>
+    <button class="knopf leise" id="export-knopf">Liste exportieren (data.js)</button>
+  </footer>
+
+  <dialog id="zufall-dialog" class="etikett">
+    <p class="etikett-art" id="zufall-art"></p>
+    <h2 id="zufall-titel"></h2>
+    <p class="etikett-info" id="zufall-info"></p>
+    <div class="etikett-knoepfe">
+      <button class="knopf leise" id="zufall-nochmal">Nochmal würfeln</button>
+      <a class="knopf zufall" id="zufall-link" target="_blank" rel="noopener"></a>
+      <button class="knopf leise" id="zufall-zu">Schließen</button>
+    </div>
+  </dialog>
+
+  <dialog id="neu-dialog">
+    <form id="neu-form" method="dialog">
+      <h2>Neuer Eintrag</h2>
+      <label>Was ist es?
+        <select name="art" id="neu-art">
+          <option value="film">Film</option>
+          <option value="serie">Serie</option>
+          <option value="essen">Restaurant</option>
+        </select>
+      </label>
+      <label>Name <input name="titel" required maxlength="120"></label>
+      <div data-fuer="film serie">
+        <label>Genre <input name="genre" maxlength="40" list="genres"></label>
+        <label>Jahr <input name="jahr" type="number" min="1900" max="2100"></label>
+      </div>
+      <div data-fuer="essen" hidden>
+        <label>Bezirk <input name="bezirk" maxlength="40" list="bezirke"></label>
+        <label>Küche <input name="kueche" maxlength="40"></label>
+        <label>Adresse <input name="adresse" maxlength="120" placeholder="Straße und Hausnummer"></label>
+      </div>
+      <label>Notiz <input name="notiz" maxlength="200"></label>
+      <datalist id="genres"></datalist>
+      <datalist id="bezirke"></datalist>
+      <div class="etikett-knoepfe">
+        <button class="knopf leise" value="abbrechen" formnovalidate>Abbrechen</button>
+        <button class="knopf zufall" value="speichern">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

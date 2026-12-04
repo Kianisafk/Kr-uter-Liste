@@ -1,0 +1,142 @@
+:root {
+  --papier: #E4EAE0;      /* Salbei-Papier */
+  --blatt: #F3F6F0;       /* Karten */
+  --basilikum: #1E4630;
+  --tinte: #17201A;
+  --rosmarin: #5F7166;
+  --bluete: #8A4FA3;      /* Schnittlauchblüte */
+  --bluete-hell: #EADCF0;
+  --linie: #C8D3C4;
+  --serif: "Young Serif", Georgia, serif;
+  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #142019; --blatt: #1C2B22; --basilikum: #CFE3C8; --tinte: #E4EAE0;
+    --rosmarin: #9AAEA0; --bluete: #C99BDB; --bluete-hell: #3A2843; --linie: #2E4236;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--papier); color: var(--tinte);
+  font: 1.0625rem/1.5 var(--sans);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+main, .kopf, .fuss, .reiter { max-width: 64rem; margin-inline: auto; padding-inline: 1.25rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: 3px solid var(--bluete); outline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+
+/* Kopf: der Titel ist das Etikett eines Herbariumbogens */
+.kopf { position: relative; padding-top: 3rem; padding-bottom: 1.5rem; }
+.kopf h1 {
+  font: 400 clamp(3rem, 13vw, 6.5rem)/0.9 var(--serif);
+  letter-spacing: -0.03em; color: var(--basilikum); margin: 0; max-width: 8ch;
+}
+.zweig {
+  position: absolute; right: 1rem; top: 1rem; width: clamp(4rem, 16vw, 8rem);
+  fill: none; stroke: var(--basilikum); stroke-width: 2.2; stroke-linecap: round; opacity: .55;
+}
+.zweig path + path { fill: var(--basilikum); fill-opacity: .12; }
+.untertitel { margin: 1rem 0 .25rem; max-width: 34ch; color: var(--rosmarin); }
+.zaehler { margin: 0; font-weight: 700; }
+
+/* Reiter */
+.reiter {
+  position: sticky; top: 0; z-index: 500; display: flex; gap: .25rem;
+  background: var(--papier); padding-block: .6rem; border-bottom: 1px solid var(--linie);
+}
+.reiter button {
+  border: 0; background: none; padding: .45rem .85rem; border-radius: 999px; cursor: pointer;
+  color: var(--rosmarin); font-weight: 700;
+}
+.reiter button[aria-selected="true"] { background: var(--basilikum); color: var(--papier); }
+.reiter small { font-weight: 400; opacity: .75; margin-left: .2em; }
+
+/* Werkzeugleiste */
+.werkzeug { display: flex; gap: .5rem; margin: 1.25rem 0 .75rem; flex-wrap: wrap; }
+.suche { flex: 1 1 12rem; }
+.suche input {
+  width: 100%; padding: .65rem .9rem; border: 1px solid var(--linie);
+  border-radius: .6rem; background: var(--blatt);
+}
+.knopf {
+  border: 1px solid var(--basilikum); background: transparent; color: var(--basilikum);
+  padding: .6rem 1rem; border-radius: .6rem; font-weight: 700; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: .35rem;
+}
+.knopf.zufall { background: var(--bluete); border-color: var(--bluete); color: #fff; }
+@media (prefers-color-scheme: dark) { .knopf.zufall { color: #1C1022; } }
+.knopf.leise { border-color: var(--linie); color: var(--tinte); }
+
+.filter { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .5rem; scrollbar-width: none; }
+.filter button {
+  flex: none; border: 1px solid var(--linie); background: none; border-radius: 999px;
+  padding: .3rem .8rem; cursor: pointer; font-size: .9375rem;
+}
+.filter button[aria-pressed="true"] { background: var(--bluete-hell); border-color: var(--bluete); }
+
+.ansicht { display: inline-flex; border: 1px solid var(--linie); border-radius: .6rem; margin: .25rem 0 1rem; overflow: hidden; }
+.ansicht button { border: 0; background: none; padding: .4rem 1rem; cursor: pointer; }
+.ansicht button[aria-pressed="true"] { background: var(--basilikum); color: var(--papier); }
+
+.karte { height: min(70vh, 32rem); border-radius: .8rem; border: 1px solid var(--linie); margin-bottom: 1.5rem; }
+.leaflet-popup-content { font: .9375rem/1.4 var(--sans); }
+.leaflet-popup-content b { font-family: var(--serif); font-weight: 400; font-size: 1.1rem; }
+
+/* Liste */
+.liste {
+  list-style: none; margin: 0 0 2rem; padding: 0;
+  display: grid; gap: 1rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+.eintrag {
+  display: grid; grid-template-columns: 4.5rem 1fr; gap: .9rem; align-items: start;
+  background: var(--blatt); padding: .8rem; border-radius: .25rem .9rem .9rem .25rem;
+  border-left: 4px solid var(--basilikum);
+}
+.eintrag.essen { border-left-color: var(--bluete); grid-template-columns: 1fr; }
+.poster {
+  width: 4.5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: .3rem; background: var(--linie);
+  display: grid; place-items: center; text-align: center; overflow: hidden;
+  font: .8rem/1.1 var(--serif); color: var(--basilikum); padding: .3rem;
+}
+img.poster { padding: 0; }
+.eintrag h3 { font: 400 1.25rem/1.2 var(--serif); margin: 0 0 .3rem; color: var(--basilikum); }
+.marken { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .35rem; }
+.marke { font-size: .8125rem; padding: .05rem .5rem; border-radius: 999px; background: var(--papier); color: var(--rosmarin); }
+.notiz { margin: 0 0 .5rem; font-size: .9375rem; }
+.adresse { margin: 0 0 .5rem; font-size: .9375rem; color: var(--rosmarin); }
+.aktionen { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; font-size: .9375rem; }
+.aktionen a { color: var(--bluete); font-weight: 700; }
+.abhaken { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
+.abhaken input { width: 1.15rem; height: 1.15rem; accent-color: var(--basilikum); }
+.loeschen { border: 0; background: none; color: var(--rosmarin); text-decoration: underline; cursor: pointer; padding: 0; }
+.eintrag.erledigt { opacity: .5; }
+.eintrag.erledigt h3 { text-decoration: line-through; text-decoration-thickness: 2px; }
+.eigen { color: var(--bluete); }
+.leer { color: var(--rosmarin); padding: 2rem 0; }
+
+.fuss { border-top: 1px solid var(--linie); padding-block: 1.5rem 3rem; color: var(--rosmarin); font-size: .9375rem; }
+.fuss p { margin: 0 0 .75rem; }
+
+/* Dialoge: der Zufallstreffer ist ein Herbarium-Etikett */
+dialog {
+  border: 0; border-radius: 1rem; padding: 1.5rem; background: var(--blatt); color: var(--tinte);
+  width: min(30rem, calc(100vw - 2rem));
+}
+dialog::backdrop { background: rgb(20 32 25 / .55); }
+dialog h2 { font: 400 1.5rem/1.2 var(--serif); color: var(--basilikum); margin: 0 0 1rem; }
+.etikett { border: 2px solid var(--basilikum); border-radius: .3rem; outline: 1px solid var(--basilikum); outline-offset: -8px; padding: 2rem 1.75rem; }
+.etikett h2 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1; margin-bottom: .75rem; }
+.etikett-art { margin: 0 0 .5rem; color: var(--bluete); font-weight: 700; }
+.etikett-info { margin: 0 0 1.5rem; color: var(--rosmarin); }
+.etikett-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; }
+.etikett[open] { animation: auflegen .35s cubic-bezier(.2,.8,.3,1); }
+@keyframes auflegen { from { transform: translateY(1.5rem) rotate(-2deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .etikett[open] { animation: none; } }
+
+form label { display: grid; gap: .25rem; margin-bottom: .8rem; font-weight: 700; font-size: .9375rem; }
+form input, form select { padding: .55rem .7rem; border: 1px solid var(--linie); border-radius: .5rem; background: var(--papier); font-weight: 400; }
