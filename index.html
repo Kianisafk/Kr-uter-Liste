@@ -61,8 +61,16 @@
     <p class="etikett-info" id="zufall-info"></p>
     <div class="etikett-knoepfe">
       <button class="knopf leise" id="zufall-nochmal">Nochmal würfeln</button>
+      <button class="knopf leise" id="zufall-details">Details</button>
       <a class="knopf zufall" id="zufall-link" target="_blank" rel="noopener"></a>
       <button class="knopf leise" id="zufall-zu">Schließen</button>
+    </div>
+  </dialog>
+
+  <dialog id="detail-dialog" class="detail" aria-labelledby="detail-titel">
+    <div class="detail-text">
+      <div id="detail-inhalt"></div>
+      <button class="knopf leise detail-zu" id="detail-zu">Schließen</button>
     </div>
   </dialog>
 
@@ -85,6 +93,7 @@
         <label>Bezirk <input name="bezirk" maxlength="40" list="bezirke"></label>
         <label>Küche <input name="kueche" maxlength="40"></label>
         <label>Adresse <input name="adresse" maxlength="120" placeholder="Straße und Hausnummer"></label>
+        <label>Empfehlung <input name="empfehlung" maxlength="300" placeholder="Was sollte man bestellen?"></label>
       </div>
       <label>Notiz <input name="notiz" maxlength="200"></label>
       <datalist id="genres"></datalist>

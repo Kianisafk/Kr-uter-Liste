@@ -29,7 +29,7 @@ function sichtbar() {
   return alle()
     .filter((e) => zustand.tab === "alle" || e.art === zustand.tab)
     .filter((e) => !zustand.filter || e[feld] === zustand.filter)
-    .filter((e) => !q || [e.titel, e.genre, e.bezirk, e.kueche, e.notiz, e.adresse].join(" ").toLowerCase().includes(q))
+    .filter((e) => !q || [e.titel, e.genre, e.bezirk, e.kueche, e.notiz, e.adresse, e.empfehlung, e.info].join(" ").toLowerCase().includes(q))
     .sort((a, b) => erledigt.has(a.id) - erledigt.has(b.id));
 }
 
@@ -49,10 +49,11 @@ function eintragHtml(e) {
   const marken = [e.art === "essen" ? e.bezirk : null, e.kueche, e.genre, e.jahr, zustand.tab === "alle" ? ARTEN[e.art] : null]
     .filter(Boolean).map((m) => `<span class="marke">${esc(m)}</span>`).join("");
   return `<li class="eintrag ${e.art === "essen" ? "essen" : ""} ${fertig ? "erledigt" : ""}">
-    ${e.art === "essen" ? "" : posterHtml(e)}
+    ${e.art === "essen" ? "" : `<button class="poster-knopf" data-oeffnen="${esc(e.id)}" tabindex="-1" aria-hidden="true">${posterHtml(e)}</button>`}
     <div>
-      <h3>${esc(e.titel)}</h3>
+      <h3><button class="oeffnen" data-oeffnen="${esc(e.id)}">${esc(e.titel)}</button></h3>
       <div class="marken">${marken}</div>
+      ${e.empfehlung ? `<p class="karten-empfehlung"><b>Empfehlung:</b> ${esc(e.empfehlung)}</p>` : ""}
       ${e.notiz ? `<p class="notiz">${esc(e.notiz)}</p>` : ""}
       ${e.adresse ? `<p class="adresse">${esc(e.adresse)}</p>` : ""}
       <div class="aktionen">
@@ -142,6 +143,43 @@ async function ladePoster(treffer) {
   posterLaeuft = false;
 }
 
+// Detailansicht
+let detailKarte;
+function oeffne(id) {
+  const e = alle().find((x) => x.id === id);
+  if (!e) return;
+  const essen = e.art === "essen", fertig = erledigt.has(e.id);
+  const marken = [ARTEN[e.art], e.bezirk, e.kueche, e.genre, e.jahr].filter(Boolean).map((m) => `<span class="marke">${esc(m)}</span>`).join("");
+  $("#detail-inhalt").innerHTML = `
+    ${essen ? "" : `<div class="detail-poster">${posterHtml(e)}</div>`}
+    <div class="detail-kopf">
+      <div class="marken">${marken}</div>
+      <h2 id="detail-titel">${esc(e.titel)}</h2>
+    </div>
+    ${e.empfehlung ? `<div class="empfehlung"><p class="empfehlung-titel">Meine Empfehlung</p><p>${esc(e.empfehlung)}</p></div>` : ""}
+    ${e.notiz ? `<p class="notiz">${esc(e.notiz)}</p>` : ""}
+    ${e.info ? `<p class="info">${esc(e.info)}</p>` : ""}
+    ${e.adresse ? `<p class="adresse">${esc(e.adresse)}, ${esc(e.bezirk || "Berlin")}</p>` : ""}
+    ${essen && e.lat ? `<div id="detail-karte" class="detail-karte"></div>` : ""}
+    <div class="aktionen">
+      <label class="abhaken"><input type="checkbox" data-id="${esc(e.id)}" ${fertig ? "checked" : ""}> ${essen ? "Gegessen" : "Gesehen"}</label>
+      <a href="${esc(link(e))}" target="_blank" rel="noopener">${essen ? "📍 In Maps öffnen" : "Wo streamen?"}</a>
+      ${e.wiki ? `<a href="${esc(e.wiki)}" target="_blank" rel="noopener">Mehr auf Wikipedia</a>` : ""}
+    </div>
+    ${e.info && e.wiki ? `<p class="quelle">Beschreibung: Wikipedia, CC BY-SA 4.0</p>` : ""}`;
+  const d = $("#detail-dialog");
+  if (!d.open) d.showModal();
+  d.querySelector(".detail-text").scrollTop = 0;
+  if (detailKarte) { detailKarte.remove(); detailKarte = null; }
+  if (essen && e.lat && window.L) {
+    detailKarte = L.map("detail-karte", { scrollWheelZoom: false }).setView([e.lat, e.lng], 15);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(detailKarte);
+    L.circleMarker([e.lat, e.lng], { radius: 10, weight: 2, color: "#fff", fillColor: getComputedStyle(document.documentElement).getPropertyValue("--bluete").trim(), fillOpacity: 1 }).addTo(detailKarte);
+  }
+}
+
 // Zufall
 let zuletzt;
 function wuerfeln() {
@@ -152,12 +190,14 @@ function wuerfeln() {
     $("#zufall-titel").textContent = "Nichts mehr offen";
     $("#zufall-info").textContent = "Wähle eine andere Kategorie oder füge etwas Neues hinzu.";
     $("#zufall-link").hidden = true;
+    $("#zufall-details").hidden = true;
   } else {
     const pool = offen.length > 1 ? offen.filter((e) => e !== zuletzt) : offen;
     const e = (zuletzt = pool[Math.floor(Math.random() * pool.length)]);
     $("#zufall-art").textContent = e.art === "essen" ? "Heute isst du" : "Heute schaust du";
     $("#zufall-titel").textContent = e.titel;
     $("#zufall-info").textContent = [e.genre, e.jahr, e.kueche, e.bezirk, e.notiz].filter(Boolean).join(", ");
+    $("#zufall-details").hidden = false;
     const a = $("#zufall-link");
     a.hidden = false;
     a.href = link(e);
@@ -173,7 +213,7 @@ function neuArtWechsel() {
 }
 async function speichereNeu(daten) {
   const e = { art: daten.art, titel: daten.titel.trim() };
-  for (const k of daten.art === "essen" ? ["bezirk", "kueche", "adresse", "notiz"] : ["genre", "notiz"]) if (daten[k]?.trim()) e[k] = daten[k].trim();
+  for (const k of daten.art === "essen" ? ["bezirk", "kueche", "adresse", "empfehlung", "notiz"] : ["genre", "notiz"]) if (daten[k]?.trim()) e[k] = daten[k].trim();
   if (daten.art !== "essen" && daten.jahr) e.jahr = Number(daten.jahr);
   e.id = idVon(e);
   if (alle().some((x) => x.id === e.id)) { alert(`„${e.titel}“ steht schon auf der Liste.`); return; }
@@ -192,7 +232,7 @@ async function speichereNeu(daten) {
 
 // Export: komplette data.js zum Hochladen auf GitHub
 function exportiere() {
-  const felder = ["art", "titel", "jahr", "genre", "bezirk", "kueche", "notiz", "adresse", "bild", "lat", "lng", "erledigt"];
+  const felder = ["art", "titel", "jahr", "genre", "bezirk", "kueche", "notiz", "adresse", "empfehlung", "info", "wiki", "bild", "lat", "lng", "erledigt"];
   const zeilen = alle().map((e) => ({ ...e, erledigt: erledigt.has(e.id) || undefined })).map((e) => "  { " + felder.filter((f) => e[f] !== undefined && e[f] !== "").map((f) => `${f}: ${JSON.stringify(e[f])}`).join(", ") + " },");
   const text = "// Die Kräuter Liste. Neue Einträge einfach nach demselben Muster ergänzen.\n// art: \"film\" | \"serie\" | \"essen\". bild, lat und lng sind optional (Poster werden sonst automatisch gesucht).\n// erledigt: true = schon gesehen/gegessen (gilt auf allen Geräten).\nwindow.KRAEUTER = [\n" + zeilen.join("\n") + "\n];\n";
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type: "text/javascript" })), download: "data.js" });
@@ -223,12 +263,22 @@ $("#liste").addEventListener("change", (ev) => {
   render();
 });
 $("#liste").addEventListener("click", (ev) => {
+  const auf = ev.target.closest("[data-oeffnen]");
+  if (auf) return oeffne(auf.dataset.oeffnen);
   const id = ev.target.dataset.loeschen;
   if (!id || !confirm("Diesen Eintrag löschen?")) return;
   eigene = eigene.filter((e) => e.id !== id);
   speichere("kl-eigene", eigene);
   render();
 });
+$("#detail-inhalt").addEventListener("change", (ev) => {
+  const id = ev.target.dataset.id;
+  if (!id) return;
+  erledigt.setze(id, ev.target.checked);
+  render();
+});
+$("#detail-zu").addEventListener("click", () => $("#detail-dialog").close());
+$("#zufall-details").addEventListener("click", () => { $("#zufall-dialog").close(); oeffne(zuletzt.id); });
 $("#zufall-knopf").addEventListener("click", wuerfeln);
 $("#zufall-nochmal").addEventListener("click", wuerfeln);
 $("#zufall-zu").addEventListener("click", () => $("#zufall-dialog").close());
