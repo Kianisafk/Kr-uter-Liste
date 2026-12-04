@@ -1,162 +1,189 @@
 :root {
-  --papier: #E4EAE0;      /* Salbei-Papier */
-  --blatt: #F3F6F0;       /* Karten */
-  --basilikum: #1E4630;
-  --tinte: #17201A;
-  --rosmarin: #5F7166;
-  --bluete: #8A4FA3;      /* Schnittlauchblüte */
-  --bluete-hell: #EADCF0;
-  --linie: #C8D3C4;
-  --serif: "Young Serif", Georgia, serif;
-  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --papier: #142019; --blatt: #1C2B22; --basilikum: #CFE3C8; --tinte: #E4EAE0;
-    --rosmarin: #9AAEA0; --bluete: #C99BDB; --bluete-hell: #3A2843; --linie: #2E4236;
-  }
+  --nacht: #17142E;     /* Hintergrund */
+  --samt: #221D40;      /* Flächen */
+  --vorhang: #2E2754;   /* erhöhte Flächen, Rahmen */
+  --gold: #E8B65A;      /* Akzent */
+  --leinwand: #F2EEE6;  /* Text */
+  --dunst: #A39DC0;     /* Nebentext */
+  --schrift: "Archivo", system-ui, sans-serif;
+  --leiste: calc(4rem + env(safe-area-inset-bottom));
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  margin: 0; background: var(--papier); color: var(--tinte);
-  font: 1.0625rem/1.5 var(--sans);
-  padding-bottom: env(safe-area-inset-bottom);
+  margin: 0; background: var(--nacht); color: var(--leinwand);
+  font: 400 1rem/1.5 var(--schrift); font-variation-settings: "wdth" 100;
+  padding-bottom: var(--leiste);
 }
-main, .kopf, .fuss, .reiter { max-width: 64rem; margin-inline: auto; padding-inline: 1.25rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-:focus-visible { outline: 3px solid var(--bluete); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
 
-/* Kopf: der Titel ist das Etikett eines Herbariumbogens */
-.kopf { position: relative; padding-top: 3rem; padding-bottom: 1.5rem; }
-.kopf h1 {
-  font: 400 clamp(3rem, 13vw, 6.5rem)/0.9 var(--serif);
-  letter-spacing: -0.03em; color: var(--basilikum); margin: 0; max-width: 8ch;
-}
-.zweig {
-  position: absolute; right: 1rem; top: 1rem; width: clamp(4rem, 16vw, 8rem);
-  fill: none; stroke: var(--basilikum); stroke-width: 2.2; stroke-linecap: round; opacity: .55;
-}
-.zweig path + path { fill: var(--basilikum); fill-opacity: .12; }
-.untertitel { margin: 1rem 0 .25rem; max-width: 34ch; color: var(--rosmarin); }
-.zaehler { margin: 0; font-weight: 700; }
+/* Anzeigetafel-Schrift: schmal und fett */
+h1, h2, .titel { font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; letter-spacing: .005em; line-height: .95; }
 
-/* Reiter */
-.reiter {
-  position: sticky; top: 0; z-index: 500; display: flex; gap: .25rem;
-  background: var(--papier); padding-block: .6rem; border-bottom: 1px solid var(--linie);
+/* Kopf */
+.kopf { max-width: 72rem; margin-inline: auto; padding: 1.5rem 1rem .5rem; }
+.kopf-zeile { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.kopf h1 { margin: 0; font-size: clamp(2.75rem, 12vw, 5rem); color: var(--leinwand); }
+.zaehler { margin: .35rem 0 1rem; color: var(--dunst); }
+.zaehler b { color: var(--gold); font-weight: 700; }
+.rund {
+  flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--vorhang);
+  background: var(--samt); font-size: 1.6rem; line-height: 1; display: grid; place-items: center;
 }
-.reiter button {
-  border: 0; background: none; padding: .45rem .85rem; border-radius: 999px; cursor: pointer;
-  color: var(--rosmarin); font-weight: 700;
-}
-.reiter button[aria-selected="true"] { background: var(--basilikum); color: var(--papier); }
-.reiter small { font-weight: 400; opacity: .75; margin-left: .2em; }
-
-/* Werkzeugleiste */
-.werkzeug { display: flex; gap: .5rem; margin: 1.25rem 0 .75rem; flex-wrap: wrap; }
-.suche { flex: 1 1 12rem; }
 .suche input {
-  width: 100%; padding: .65rem .9rem; border: 1px solid var(--linie);
-  border-radius: .6rem; background: var(--blatt);
+  width: 100%; padding: .7rem 1rem; border: 1px solid var(--vorhang); border-radius: .75rem;
+  background: var(--samt); color: var(--leinwand);
 }
-.knopf {
-  border: 1px solid var(--basilikum); background: transparent; color: var(--basilikum);
-  padding: .6rem 1rem; border-radius: .6rem; font-weight: 700; cursor: pointer;
-  text-decoration: none; display: inline-flex; align-items: center; gap: .35rem;
-}
-.knopf.zufall { background: var(--bluete); border-color: var(--bluete); color: #fff; }
-@media (prefers-color-scheme: dark) { .knopf.zufall { color: #1C1022; } }
-.knopf.leise { border-color: var(--linie); color: var(--tinte); }
-
-.filter { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .5rem; scrollbar-width: none; }
+.suche input::placeholder { color: var(--dunst); }
+.filter { display: flex; gap: .4rem; overflow-x: auto; padding: .75rem 0 .25rem; scrollbar-width: none; }
 .filter button {
-  flex: none; border: 1px solid var(--linie); background: none; border-radius: 999px;
-  padding: .3rem .8rem; cursor: pointer; font-size: .9375rem;
+  flex: none; border: 1px solid var(--vorhang); background: none; border-radius: 999px;
+  padding: .3rem .85rem; font-size: .875rem; color: var(--dunst);
 }
-.filter button[aria-pressed="true"] { background: var(--bluete-hell); border-color: var(--bluete); }
+.filter button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--nacht); font-weight: 700; }
 
-.ansicht { display: inline-flex; border: 1px solid var(--linie); border-radius: .6rem; margin: .25rem 0 1rem; overflow: hidden; }
-.ansicht button { border: 0; background: none; padding: .4rem 1rem; cursor: pointer; }
-.ansicht button[aria-pressed="true"] { background: var(--basilikum); color: var(--papier); }
+main { max-width: 72rem; margin-inline: auto; padding: .75rem 1rem 0; }
 
-.karte { height: min(70vh, 32rem); border-radius: .8rem; border: 1px solid var(--linie); margin-bottom: 1.5rem; }
-.leaflet-popup-content { font: .9375rem/1.4 var(--sans); }
-.leaflet-popup-content b { font-family: var(--serif); font-weight: 400; font-size: 1.1rem; }
-
-/* Liste */
-.liste {
-  list-style: none; margin: 0 0 2rem; padding: 0;
-  display: grid; gap: 1rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-}
-.eintrag {
-  display: grid; grid-template-columns: 4.5rem 1fr; gap: .9rem; align-items: start;
-  background: var(--blatt); padding: .8rem; border-radius: .25rem .9rem .9rem .25rem;
-  border-left: 4px solid var(--basilikum);
-}
-.eintrag.essen { border-left-color: var(--bluete); grid-template-columns: 1fr; }
+/* Poster-Wand */
+.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem .9rem; grid-template-columns: repeat(auto-fill, minmax(min(46%, 10rem), 1fr)); }
+.kachel { position: relative; }
+.kachel .oeffnen { display: block; width: 100%; border: 0; padding: 0; background: none; text-align: left; }
 .poster {
-  width: 4.5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: .3rem; background: var(--linie);
-  display: grid; place-items: center; text-align: center; overflow: hidden;
-  font: .8rem/1.1 var(--serif); color: var(--basilikum); padding: .3rem;
+  display: grid; place-items: end start; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: .6rem;
+  background: linear-gradient(160deg, var(--vorhang), var(--samt)); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .35);
 }
-img.poster { padding: 0; }
-.eintrag h3 { font: 400 1.25rem/1.2 var(--serif); margin: 0 0 .3rem; color: var(--basilikum); }
-.oeffnen { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.oeffnen:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
-.poster-knopf { border: 0; background: none; padding: 0; cursor: pointer; }
-.marken { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .35rem; }
-.marke { font-size: .8125rem; padding: .05rem .5rem; border-radius: 999px; background: var(--papier); color: var(--rosmarin); }
-.notiz { margin: 0 0 .5rem; font-size: .9375rem; }
-.karten-empfehlung { margin: 0 0 .5rem; font-size: .9375rem; }
-.karten-empfehlung b { color: var(--bluete); }
-.adresse { margin: 0 0 .5rem; font-size: .9375rem; color: var(--rosmarin); }
-.aktionen { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; font-size: .9375rem; }
-.aktionen a { color: var(--bluete); font-weight: 700; }
-.abhaken { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
-.abhaken input { width: 1.15rem; height: 1.15rem; accent-color: var(--basilikum); }
-.loeschen { border: 0; background: none; color: var(--rosmarin); text-decoration: underline; cursor: pointer; padding: 0; }
-.eintrag.erledigt { opacity: .5; }
-.eintrag.erledigt .oeffnen { text-decoration: line-through; text-decoration-thickness: 2px; }
-.eigen { color: var(--bluete); }
-.leer { color: var(--rosmarin); padding: 2rem 0; }
+div.poster { padding: .75rem; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; font-size: 1.5rem; line-height: 1; color: var(--gold); }
+.kachel .titel { display: block; margin-top: .5rem; font-size: 1.15rem; }
+.kachel .unter { display: block; color: var(--dunst); font-size: .8125rem; margin-top: .15rem; }
+.kachel.erledigt .poster { filter: grayscale(1) brightness(.55); }
+.kachel.erledigt .titel { color: var(--dunst); }
 
-.fuss { border-top: 1px solid var(--linie); padding-block: 1.5rem 3rem; color: var(--rosmarin); font-size: .9375rem; }
-.fuss p { margin: 0 0 .75rem; }
-
-/* Dialoge: der Zufallstreffer ist ein Herbarium-Etikett */
-dialog {
-  border: 0; border-radius: 1rem; padding: 1.5rem; background: var(--blatt); color: var(--tinte);
-  width: min(30rem, calc(100vw - 2rem));
+/* Haken-Knopf auf Poster und Restaurant */
+.haken {
+  position: absolute; top: .45rem; right: .45rem; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  border: 2px solid rgb(242 238 230 / .7); background: rgb(23 20 46 / .6); backdrop-filter: blur(4px);
+  color: transparent; font-weight: 800; display: grid; place-items: center;
 }
-dialog::backdrop { background: rgb(20 32 25 / .55); }
-dialog h2 { font: 400 1.5rem/1.2 var(--serif); color: var(--basilikum); margin: 0 0 1rem; }
-.etikett { border: 2px solid var(--basilikum); border-radius: .3rem; outline: 1px solid var(--basilikum); outline-offset: -8px; padding: 2rem 1.75rem; }
-.etikett h2 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1; margin-bottom: .75rem; }
-.etikett-art { margin: 0 0 .5rem; color: var(--bluete); font-weight: 700; }
-.etikett-info { margin: 0 0 1.5rem; color: var(--rosmarin); }
-.etikett-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; }
-.etikett[open] { animation: auflegen .35s cubic-bezier(.2,.8,.3,1); }
-@keyframes auflegen { from { transform: translateY(1.5rem) rotate(-2deg); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .etikett[open] { animation: none; } }
+.haken[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--nacht); }
 
-/* Detailansicht */
-.detail { width: min(36rem, calc(100vw - 1.5rem)); padding: 0; max-height: calc(100dvh - 1.5rem); }
-.detail-text { padding: 1.5rem; overflow-y: auto; max-height: calc(100dvh - 1.5rem); }
-.detail-poster { float: right; margin: 0 0 .75rem 1rem; }
-.detail-poster .poster { width: 8rem; font-size: 1rem; }
-.detail-kopf h2 { font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.05; margin: .4rem 0 1rem; }
-.empfehlung { clear: both; background: var(--bluete-hell); border-left: 4px solid var(--bluete); border-radius: .25rem .6rem .6rem .25rem; padding: .8rem 1rem; margin-bottom: 1rem; }
-.empfehlung p { margin: 0; }
-.empfehlung .empfehlung-titel { font-weight: 700; color: var(--bluete); margin-bottom: .25rem; }
-.detail .info { max-width: 62ch; }
-.detail-karte { clear: both; height: 12rem; border-radius: .6rem; border: 1px solid var(--linie); margin-bottom: 1rem; }
-.detail .aktionen { clear: both; margin-bottom: .75rem; }
-.quelle { font-size: .8125rem; color: var(--rosmarin); margin: 0 0 1rem; }
-.detail-zu { margin-top: .5rem; }
+/* Restaurants */
+.liste.essen { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+.lokal { position: relative; background: var(--samt); border-radius: .9rem; border: 1px solid var(--vorhang); }
+.lokal .oeffnen { display: block; width: 100%; border: 0; background: none; text-align: left; padding: 1rem 3.5rem 1rem 1rem; }
+.lokal .titel { display: block; font-size: 1.6rem; }
+.lokal .unter { display: block; color: var(--dunst); font-size: .875rem; margin: .2rem 0 .5rem; }
+.lokal .empf { display: block; font-size: .9375rem; }
+.lokal .empf b { color: var(--gold); }
+.lokal .haken { top: .9rem; right: .9rem; }
+.lokal.erledigt { opacity: .5; }
+.lokal.erledigt .titel { text-decoration: line-through; text-decoration-thickness: 2px; }
 
-form label { display: grid; gap: .25rem; margin-bottom: .8rem; font-weight: 700; font-size: .9375rem; }
-form input, form select { padding: .55rem .7rem; border: 1px solid var(--linie); border-radius: .5rem; background: var(--papier); font-weight: 400; }
+.leer { color: var(--dunst); padding: 2rem 0; }
+.fuss { margin: 3rem 0 2rem; padding-top: 1.25rem; border-top: 1px solid var(--vorhang); color: var(--dunst); font-size: .875rem; }
+.fuss p { margin: 0 0 .75rem; max-width: 60ch; }
+
+/* Karte, dunkel eingefärbt */
+.karte { height: calc(100dvh - var(--leiste) - 15rem); min-height: 20rem; border-radius: .9rem; border: 1px solid var(--vorhang); }
+.leaflet-container { background: var(--samt); font-family: var(--schrift); }
+.karte, .detail-karte { isolation: isolate; } /* Leaflet-Ebenen bleiben unter Tab-Leiste und Zufall-Knopf */
+.karte .leaflet-tile-pane, .detail-karte .leaflet-tile-pane { filter: invert(1) hue-rotate(200deg) brightness(.85) contrast(.9) saturate(.6); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--samt); color: var(--leinwand); }
+.leaflet-popup-content { font-size: .9375rem; }
+.leaflet-popup-content .titel { font-size: 1.3rem; display: block; margin-bottom: .2rem; }
+.leaflet-popup-content button { border: 0; background: none; padding: 0; color: var(--gold); font-weight: 700; text-decoration: underline; }
+
+/* Knöpfe */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .7rem 1.1rem;
+  border-radius: .75rem; border: 1px solid var(--vorhang); background: var(--samt); color: var(--leinwand);
+  font-weight: 700; text-decoration: none;
+}
+.knopf.gold { background: var(--gold); border-color: var(--gold); color: var(--nacht); }
+.knopf.leise { background: none; }
+.knopf[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--nacht); }
+
+/* Zufall-Knopf */
+.zufall-knopf {
+  position: fixed; right: 1rem; bottom: calc(var(--leiste) + 1rem); z-index: 600;
+  width: 3.75rem; height: 3.75rem; border-radius: 50%; border: 0; background: var(--gold);
+  font-size: 1.75rem; box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .45);
+}
+
+/* Tab-Leiste unten */
+.reiter {
+  position: fixed; inset: auto 0 0 0; z-index: 700; display: grid; grid-template-columns: repeat(4, 1fr);
+  height: var(--leiste); padding-bottom: env(safe-area-inset-bottom);
+  background: rgb(23 20 46 / .92); backdrop-filter: blur(12px); border-top: 1px solid var(--vorhang);
+}
+.reiter button { border: 0; background: none; display: grid; place-content: center; justify-items: center; gap: .1rem; font-size: .75rem; color: var(--dunst); }
+.reiter button span { font-size: 1.35rem; line-height: 1; filter: grayscale(1); opacity: .7; }
+.reiter button[aria-current="page"] { color: var(--gold); font-weight: 700; }
+.reiter button[aria-current="page"] span { filter: none; opacity: 1; }
+
+/* Detailseite über den ganzen Bildschirm */
+dialog { color: var(--leinwand); }
+dialog::backdrop { background: rgb(10 8 24 / .7); }
+.detail {
+  width: 100%; max-width: 46rem; height: 100dvh; max-height: 100dvh; margin: 0 auto; padding: 0; border: 0;
+  background: var(--nacht);
+}
+.detail-text { height: 100%; overflow-y: auto; }
+.zurueck {
+  position: sticky; top: .75rem; margin: .75rem; z-index: 5; border: 0; border-radius: 999px;
+  padding: .45rem 1rem; background: rgb(23 20 46 / .75); backdrop-filter: blur(8px); font-weight: 700;
+}
+.held { position: relative; margin-top: -3.75rem; padding: 4.5rem 1.25rem 1.25rem; overflow: hidden; display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.1rem; align-items: end; }
+.held-unschaerfe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(28px) brightness(.45) saturate(1.3); transform: scale(1.2); }
+.held::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--nacht)); }
+.held > :not(.held-unschaerfe) { position: relative; z-index: 1; }
+.held.ohne-bild { grid-template-columns: 1fr; padding-top: 4.25rem; }
+.held h2 { margin: .4rem 0 0; font-size: clamp(2.25rem, 9vw, 3.5rem); }
+.marken { display: flex; flex-wrap: wrap; gap: .35rem; }
+.marke { font-size: .8125rem; padding: .1rem .6rem; border-radius: 999px; background: rgb(242 238 230 / .1); color: var(--leinwand); }
+.detail-karte { height: 13rem; margin-top: -3.75rem; }
+.detail-karte + .held { margin-top: 0; padding-top: 1.25rem; }
+.detail-koerper { padding: 0 1.25rem 2.5rem; }
+.empfehlung { border: 1px solid var(--gold); border-radius: .9rem; padding: .9rem 1rem; margin: 0 0 1.25rem; background: rgb(232 182 90 / .08); }
+.empfehlung p { margin: 0; font-size: 1.05rem; }
+.empfehlung .empfehlung-titel { color: var(--gold); font-weight: 700; font-size: .875rem; margin-bottom: .2rem; }
+.notiz { margin: 0 0 1rem; }
+.info { margin: 0 0 1.25rem; opacity: .88; max-width: 62ch; line-height: 1.6; }
+.adresse { margin: 0 0 1.25rem; color: var(--dunst); }
+.aktionen { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.quelle { font-size: .75rem; color: var(--dunst); margin: 0; }
+.loeschen { border: 0; background: none; padding: 0; color: var(--dunst); text-decoration: underline; margin-top: 1rem; }
+
+/* Zufall: Kinokarte */
+.ticket { width: min(22rem, calc(100vw - 2rem)); padding: 0; border: 0; border-radius: 1rem; background: var(--samt); }
+.ticket-bild { border-radius: 1rem 1rem 0 0; overflow: hidden; }
+.ticket-bild .poster { border-radius: 0; aspect-ratio: 16 / 10; box-shadow: none; }
+.ticket-bild:empty { display: none; }
+.ticket-text { position: relative; padding: 1.25rem 1.25rem 1rem; border-bottom: 2px dashed var(--vorhang); }
+/* Lochung der Kinokarte */
+.ticket-text::before, .ticket-text::after { content: ""; position: absolute; bottom: -.7rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: rgb(10 8 24); }
+.ticket-text::before { left: -.7rem; }
+.ticket-text::after { right: -.7rem; }
+.ticket-art { margin: 0 0 .3rem; color: var(--gold); font-weight: 700; font-size: .875rem; }
+.ticket h2 { margin: 0 0 .4rem; font-size: 2.5rem; }
+.ticket-info { margin: 0; color: var(--dunst); }
+.ticket-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1.1rem 1.25rem 1.25rem; }
+.ticket[open] { animation: reinreissen .45s cubic-bezier(.2, .9, .3, 1.15); }
+@keyframes reinreissen { from { transform: translateY(2rem) rotate(-4deg) scale(.92); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ticket[open] { animation: none; } }
+
+/* Formular */
+.formular { width: min(28rem, calc(100vw - 2rem)); border: 1px solid var(--vorhang); border-radius: 1rem; background: var(--samt); padding: 1.5rem; }
+.formular h2 { margin: 0 0 1rem; font-size: 2rem; }
+.formular label { display: grid; gap: .25rem; margin-bottom: .8rem; font-weight: 700; font-size: .875rem; color: var(--dunst); }
+.formular input, .formular select { padding: .6rem .75rem; border: 1px solid var(--vorhang); border-radius: .6rem; background: var(--nacht); color: var(--leinwand); font-weight: 400; font-size: 1rem; }
+.formular-knoepfe { display: flex; gap: .5rem; justify-content: flex-end; margin-top: 1rem; }
+
+@media (min-width: 48rem) {
+  .liste { gap: 1.75rem 1.25rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+  .detail { height: calc(100dvh - 3rem); max-height: calc(100dvh - 3rem); margin-block: 1.5rem; border-radius: 1rem; }
+}
