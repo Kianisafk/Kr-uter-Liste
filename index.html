@@ -19,16 +19,20 @@
 </head>
 <body>
   <header class="kopf">
-    <h1>Kräuter Liste</h1>
+    <div class="kopf-zeile">
+      <h1>Kräuter Liste</h1>
+      <p class="signatur">Made by Kian</p>
+      <button class="sprache" id="sprache-knopf" type="button"></button>
+    </div>
     <div class="fortschritt" id="fortschritt">
       <p class="zaehler" id="zaehler"></p>
       <div class="balken" aria-hidden="true"><span id="balken"></span></div>
     </div>
     <label class="suche">
-      <span class="sr">Suchen</span>
-      <input id="suche" type="search" placeholder="Suchen …" autocomplete="off">
+      <span class="sr" data-i18n="suchen">Suchen</span>
+      <input id="suche" type="search" placeholder="Suchen …" data-i18n-ph="suchen-ph" autocomplete="off">
     </label>
-    <div class="filter" id="filter" aria-label="Filter"></div>
+    <div class="filter" id="filter" aria-label="Filter" data-i18n-aria="filter"></div>
   </header>
 
   <main>
@@ -37,25 +41,24 @@
     <div id="karte" class="karte" hidden></div>
     <p id="leer" class="leer" hidden></p>
     <footer class="fuss" id="fuss">
-      <p>Abgehakt wird nur in diesem Browser gespeichert.</p>
-      <button class="knopf leise" id="export-knopf">Liste exportieren (data.js)</button>
-      <button class="knopf leise" id="tour-knopf">Einführung nochmal ansehen</button>
-      <p class="signatur">Made by Kian</p>
+      <p data-i18n="fuss">Abgehakt wird nur in diesem Browser gespeichert.</p>
+      <button class="knopf leise" id="export-knopf" data-i18n="export">Liste exportieren (data.js)</button>
+      <button class="knopf leise" id="tour-knopf" data-i18n="tour-nochmal">Einführung nochmal ansehen</button>
     </footer>
   </main>
 
-  <button class="zufall-knopf" id="zufall-knopf" aria-label="Zufällig etwas aussuchen">🎲</button>
+  <button class="zufall-knopf" id="zufall-knopf" aria-label="Zufällig etwas aussuchen" data-i18n-aria="zufall">🎲</button>
 
-  <nav class="reiter" aria-label="Kategorie">
-    <button data-tab="film"><span aria-hidden="true">🎬</span>Filme</button>
-    <button data-tab="serie"><span aria-hidden="true">📺</span>Serien</button>
-    <button data-tab="essen"><span aria-hidden="true">🍜</span>Essen</button>
-    <button data-tab="karte"><span aria-hidden="true">🗺</span>Karte</button>
+  <nav class="reiter" aria-label="Kategorie" data-i18n-aria="kategorie">
+    <button data-tab="film"><span aria-hidden="true">🎬</span><b data-i18n="tab-film">Filme</b></button>
+    <button data-tab="serie"><span aria-hidden="true">📺</span><b data-i18n="tab-serie">Serien</b></button>
+    <button data-tab="essen"><span aria-hidden="true">🍜</span><b data-i18n="tab-essen">Essen</b></button>
+    <button data-tab="karte"><span aria-hidden="true">🗺</span><b data-i18n="tab-karte">Karte</b></button>
   </nav>
 
   <dialog id="detail-dialog" class="detail" aria-labelledby="detail-titel">
     <div class="detail-text">
-      <button class="zurueck" id="detail-zu">‹ Zurück</button>
+      <button class="zurueck" id="detail-zu" data-i18n="zurueck">‹ Zurück</button>
       <div id="detail-inhalt"></div>
     </div>
   </dialog>
@@ -68,9 +71,9 @@
       <p class="ticket-info" id="zufall-info"></p>
     </div>
     <div class="ticket-knoepfe">
-      <button class="knopf gold" id="zufall-details">Ansehen</button>
-      <button class="knopf leise" id="zufall-nochmal">Nochmal 🎲</button>
-      <button class="knopf leise" id="zufall-zu">Schließen</button>
+      <button class="knopf gold" id="zufall-details" data-i18n="ansehen">Ansehen</button>
+      <button class="knopf leise" id="zufall-nochmal" data-i18n="nochmal">Nochmal 🎲</button>
+      <button class="knopf leise" id="zufall-zu" data-i18n="schliessen">Schließen</button>
     </div>
   </dialog>
 
@@ -81,7 +84,7 @@
       <h2 id="tour-titel"></h2>
       <p id="tour-text"></p>
       <div class="tour-knoepfe">
-        <button class="knopf leise" id="tour-weg">Überspringen</button>
+        <button class="knopf leise" id="tour-weg" data-i18n="ueberspringen">Überspringen</button>
         <button class="knopf gold" id="tour-weiter" autofocus>Weiter</button>
       </div>
     </div>

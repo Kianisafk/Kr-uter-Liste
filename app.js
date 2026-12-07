@@ -3,7 +3,82 @@ const lade = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const speichere = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const idVon = (e) => e.art + ":" + e.titel.trim().toLowerCase();
-const ARTEN = { film: "Film", serie: "Serie", essen: "Restaurant" };
+
+// Sprache: Deutsch oder Englisch (Umschalter oben rechts)
+let sprache = lade("kl-sprache", (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en");
+const TEXT = {
+  de: {
+    suchen: "Suchen", "suchen-ph": "Suchen …", filter: "Filter", kategorie: "Kategorie",
+    fuss: "Abgehakt wird nur in diesem Browser gespeichert.", export: "Liste exportieren (data.js)", "tour-nochmal": "Einführung nochmal ansehen",
+    zufall: "Zufällig etwas aussuchen", "tab-film": "Filme", "tab-serie": "Serien", "tab-essen": "Essen", "tab-karte": "Karte",
+    zurueck: "‹ Zurück", ansehen: "Ansehen", nochmal: "Nochmal 🎲", schliessen: "Schließen", ueberspringen: "Überspringen",
+    weiter: "Weiter", losgehts: "Los geht’s", alle: "Alle", leer: "Hier ist noch nichts.",
+    nichtsGefunden: (q) => `Nichts gefunden für „${q}“. Probier einen anderen Suchbegriff.`,
+    zaehler: (f, n, art) => `<b>${f}</b> von ${n} ${{ film: "Filmen", serie: "Serien", essen: "Restaurants" }[art]} ${art === "essen" ? "probiert" : "gesehen"}`,
+    heuteFilm: "Heute Abend?", heuteEssen: "Heute essen?", bestell: "Bestell:", wasAnderes: "Was anderes", empfehlung: "Empfehlung:",
+    karteFehler: "Die Karte konnte nicht geladen werden. Prüfe deine Internetverbindung.",
+    gesehen: "Gesehen", gegessen: "Gegessen", markieren: (v) => `Als ${v.toLowerCase()} markieren`,
+    regie: "Regie", idee: "Idee", laenge: "Länge", staffeln: "Staffeln", folgen: "Folgen", mit: "Mit",
+    std: "Std.", min: "Min.", arten: { film: "Film", serie: "Serie", essen: "Restaurant" },
+    meineEmpfehlung: "Meine Empfehlung", maps: "In Maps öffnen", streamen: "Wo streamen?", teilen: "Link teilen",
+    kopiert: "Link kopiert", nichtKopiert: "Kopieren ging nicht, nimm den Link aus der Adresszeile", quelle: "Beschreibung: Wikipedia, CC BY-SA 4.0",
+    allesErledigt: "Alles erledigt", nichtsOffen: "Nichts mehr offen", andereKategorie: "Wähle eine andere Kategorie.",
+    heuteIsst: "Heute isst du", heuteSchaust: "Heute schaust du", schritt: (i, n) => `${i} von ${n}`,
+    sprachKnopf: "EN", sprachLabel: "Switch to English",
+    tour: [
+      ["Willkommen!", "Hier stehen alle Filme, Serien und Restaurants aus der Kräuter Liste. Ich zeig dir kurz, wie alles funktioniert."],
+      ["Kategorien", "Unten wechselst du zwischen Filmen, Serien, Essen und der Karte mit allen Restaurants."],
+      ["Antippen für mehr", "Tipp auf ein Poster oder Restaurant. Dann öffnet sich eine eigene Seite mit Infos, Empfehlung, Streaming- oder Maps-Link und Link zum Teilen."],
+      ["Abhaken", "Schon gesehen oder gegessen? Tipp auf den Haken. Abgehakte bleiben sichtbar und rutschen ans Ende."],
+      ["Zufall", "Keine Idee? Der Würfel sucht etwas aus, das du noch nicht abgehakt hast."],
+      ["Suchen", "Such nach Titel, Genre, Bezirk oder Küche. Darunter kannst du nach Genre oder Bezirk filtern. Oben rechts stellst du die Sprache um."],
+    ],
+  },
+  en: {
+    suchen: "Search", "suchen-ph": "Search …", filter: "Filter", kategorie: "Category",
+    fuss: "Your ticks are only saved in this browser.", export: "Export list (data.js)", "tour-nochmal": "Show the intro again",
+    zufall: "Pick something at random", "tab-film": "Movies", "tab-serie": "Series", "tab-essen": "Food", "tab-karte": "Map",
+    zurueck: "‹ Back", ansehen: "View", nochmal: "Again 🎲", schliessen: "Close", ueberspringen: "Skip",
+    weiter: "Next", losgehts: "Let’s go", alle: "All", leer: "Nothing here yet.",
+    nichtsGefunden: (q) => `Nothing found for “${q}”. Try a different search.`,
+    zaehler: (f, n, art) => `<b>${f}</b> of ${n} ${{ film: "movies", serie: "series", essen: "restaurants" }[art]} ${art === "essen" ? "tried" : "watched"}`,
+    heuteFilm: "Tonight?", heuteEssen: "Eat out today?", bestell: "Order:", wasAnderes: "Something else", empfehlung: "Recommended:",
+    karteFehler: "The map couldn’t load. Check your internet connection.",
+    gesehen: "Watched", gegessen: "Tried", markieren: (v) => `Mark as ${v.toLowerCase()}`,
+    regie: "Director", idee: "Created by", laenge: "Runtime", staffeln: "Seasons", folgen: "Episodes", mit: "Starring",
+    std: "h", min: "min", arten: { film: "Movie", serie: "Series", essen: "Restaurant" },
+    meineEmpfehlung: "My recommendation", maps: "Open in Maps", streamen: "Where to stream?", teilen: "Share link",
+    kopiert: "Link copied", nichtKopiert: "Couldn’t copy, take the link from the address bar", quelle: "Description: Wikipedia, CC BY-SA 4.0",
+    allesErledigt: "All done", nichtsOffen: "Nothing left", andereKategorie: "Pick another category.",
+    heuteIsst: "Today you’re eating at", heuteSchaust: "Tonight you’re watching", schritt: (i, n) => `${i} of ${n}`,
+    sprachKnopf: "DE", sprachLabel: "Auf Deutsch umschalten",
+    tour: [
+      ["Welcome!", "Here are all the movies, series and restaurants from the Kräuter Liste. Let me quickly show you how it works."],
+      ["Categories", "At the bottom you switch between movies, series, food and the map with all restaurants."],
+      ["Tap for more", "Tap a poster or restaurant to open its own page with info, recommendations, a streaming or Maps link and a link to share."],
+      ["Tick it off", "Already watched or tried it? Tap the tick. Ticked items stay visible and move to the end."],
+      ["Random pick", "No idea what to do? The dice picks something you haven’t ticked off yet."],
+      ["Search", "Search by title, genre, district or cuisine. Below you can filter by genre or district. Switch the language at the top right."],
+    ],
+  },
+};
+const t = (k) => TEXT[sprache][k];
+// Genres und Küchen stehen in data.js auf Deutsch; auf Englisch nur die Anzeige übersetzen
+const WOERTER_EN = {
+  Krieg: "War", Sport: "Sports", Komödie: "Comedy", Krimi: "Crime", Biografie: "Biography", Romanze: "Romance",
+  Bosnisch: "Bosnian", Japanisch: "Japanese", Chinesisch: "Chinese", Bäckerei: "Bakery", Vietnamesisch: "Vietnamese",
+};
+const w = (wort) => (sprache === "en" && WOERTER_EN[wort]) || wort;
+const L = (e, k) => (sprache === "en" && e[k + "_en"]) || e[k]; // Feld in der gewählten Sprache (info, wiki, notiz, empfehlung)
+function wendeSpracheAn() {
+  document.documentElement.lang = sprache;
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+  $("#sprache-knopf").textContent = t("sprachKnopf");
+  $("#sprache-knopf").setAttribute("aria-label", t("sprachLabel"));
+  $("#sprache-knopf").lang = sprache === "de" ? "en" : "de";
+}
 // Adresse eines Eintrags, z. B. "Sasaya" → "sasaya", "L’amour ouf" → "lamour-ouf"
 const slug = (e) => e.titel.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
   .normalize("NFD").replace(/[̀-ͯ’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -24,8 +99,8 @@ const alle = () => basis;
 const finde = (id) => alle().find((x) => x.id === id);
 const artVonTab = (tab) => (tab === "karte" ? "essen" : tab);
 const filterFeld = (tab) => (artVonTab(tab) === "essen" ? "bezirk" : "genre");
-const verb = (e) => (e.art === "essen" ? "Gegessen" : "Gesehen");
-const wo = (e) => (e.kueche && e.bezirk ? `${e.kueche} in ${e.bezirk}` : e.kueche || e.bezirk || "");
+const verb = (e) => (e.art === "essen" ? t("gegessen") : t("gesehen"));
+const wo = (e) => (e.kueche && e.bezirk ? `${w(e.kueche)} in ${e.bezirk}` : w(e.kueche) || e.bezirk || "");
 
 function sichtbar() {
   const q = zustand.suche.toLowerCase();
@@ -33,13 +108,13 @@ function sichtbar() {
   return alle()
     .filter((e) => e.art === art)
     .filter((e) => !zustand.filter || e[feld] === zustand.filter)
-    .filter((e) => !q || [e.titel, e.genre, e.bezirk, e.kueche, e.notiz, e.adresse, e.empfehlung, e.info].join(" ").toLowerCase().includes(q))
+    .filter((e) => !q || [e.titel, e.genre, w(e.genre), e.bezirk, e.kueche, w(e.kueche), L(e, "notiz"), e.adresse, L(e, "empfehlung"), L(e, "info"), e.regie, e.idee, e.besetzung].join(" ").toLowerCase().includes(q))
     .sort((a, b) => erledigt.has(a.id) - erledigt.has(b.id));
 }
 
 const mapsLink = (e) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([e.titel, e.adresse, "Berlin"].filter(Boolean).join(", "));
 const streamLink = (e) => "https://www.justwatch.com/de/Suche?q=" + encodeURIComponent(e.titel);
-const dauer = (min) => (!min ? "" : min < 60 ? `${min} Min.` : `${Math.floor(min / 60)} Std. ${min % 60 ? `${min % 60} Min.` : ""}`.trim());
+const dauer = (min) => (!min ? "" : min < 60 ? `${min} ${t("min")}` : `${Math.floor(min / 60)} ${t("std")} ${min % 60 ? `${min % 60} ${t("min")}` : ""}`.trim());
 const trailerLink = (e) => "https://www.youtube.com/results?search_query=" + encodeURIComponent([e.titel, e.jahr, "Trailer"].filter(Boolean).join(" "));
 const link = (e) => (e.art === "essen" ? mapsLink(e) : streamLink(e));
 const bildVon = (e) => e.bild || poster[e.id] || "";
@@ -60,13 +135,13 @@ function eintragHtml(e) {
       <button class="oeffnen" data-oeffnen="${esc(e.id)}">
         <span class="titel">${esc(e.titel)}</span>
         <span class="unter">${esc(wo(e))}</span>
-        ${e.empfehlung ? `<span class="empf"><b>Empfehlung:</b> ${esc(e.empfehlung)}</span>` : ""}
+        ${e.empfehlung ? `<span class="empf"><b>${t("empfehlung")}</b> ${esc(L(e, "empfehlung"))}</span>` : ""}
       </button>${hakenHtml(e)}</li>`;
   }
   return `<li class="kachel ${fertig}">
     <button class="oeffnen" data-oeffnen="${esc(e.id)}">${posterHtml(e)}
       <span class="titel">${esc(e.titel)}</span>
-      <span class="unter">${esc([e.genre, e.jahr].filter(Boolean).join(", "))}</span>
+      <span class="unter">${esc([w(e.genre), e.jahr].filter(Boolean).join(", "))}</span>
     </button>${hakenHtml(e)}</li>`;
 }
 
@@ -74,8 +149,7 @@ function render() {
   const art = artVonTab(zustand.tab), karte = zustand.tab === "karte";
   const vonArt = alle().filter((e) => e.art === art);
   const fertig = vonArt.filter((e) => erledigt.has(e.id)).length;
-  const name = { film: "Filmen", serie: "Serien", essen: "Restaurants" }[art];
-  $("#zaehler").innerHTML = `<b>${fertig}</b> von ${vonArt.length} ${name} ${art === "essen" ? "probiert" : "gesehen"}`;
+  $("#zaehler").innerHTML = t("zaehler")(fertig, vonArt.length, art);
   $("#balken").style.width = `${vonArt.length ? (fertig / vonArt.length) * 100 : 0}%`;
   zeigeHeute(art, karte);
   document.querySelectorAll(".reiter button").forEach((b) => {
@@ -84,10 +158,10 @@ function render() {
   });
 
   const feld = filterFeld(zustand.tab);
-  const werte = [...new Set(vonArt.map((e) => e[feld]).filter(Boolean))].sort();
+  const werte = [...new Set(vonArt.map((e) => e[feld]).filter(Boolean))].sort((a, b) => w(a).localeCompare(w(b)));
   $("#filter").innerHTML = werte.length > 1
-    ? [`<button data-filter="" aria-pressed="${!zustand.filter}">Alle</button>`]
-        .concat(werte.map((w) => `<button data-filter="${esc(w)}" aria-pressed="${w === zustand.filter}">${esc(w)}</button>`)).join("")
+    ? [`<button data-filter="" aria-pressed="${!zustand.filter}">${t("alle")}</button>`]
+        .concat(werte.map((x) => `<button data-filter="${esc(x)}" aria-pressed="${x === zustand.filter}">${esc(w(x))}</button>`)).join("")
     : "";
 
   const treffer = sichtbar();
@@ -97,7 +171,7 @@ function render() {
   liste.innerHTML = karte ? "" : treffer.map(eintragHtml).join("");
   $("#fuss").hidden = karte;
   $("#leer").hidden = treffer.length > 0;
-  $("#leer").textContent = zustand.suche ? `Nichts gefunden für „${zustand.suche}“. Probier einen anderen Suchbegriff.` : "Hier ist noch nichts.";
+  $("#leer").textContent = zustand.suche ? t("nichtsGefunden")(zustand.suche) : t("leer");
   $("#karte").hidden = !karte;
   if (karte) zeigeKarte(treffer);
   else ladePoster(treffer);
@@ -122,15 +196,15 @@ function zeigeHeute(art, karte) {
   box.innerHTML = `
     ${essen ? "" : `<button class="heute-poster" data-oeffnen="${esc(e.id)}" tabindex="-1" aria-hidden="true">${posterHtml(e)}</button>`}
     <div class="heute-text">
-      <p class="heute-frage" id="heute-frage">${essen ? "Heute essen?" : "Heute Abend?"}</p>
+      <p class="heute-frage" id="heute-frage">${essen ? t("heuteEssen") : t("heuteFilm")}</p>
       <h2>${esc(e.titel)}</h2>
-      <p class="heute-info">${esc(essen ? wo(e) : [e.genre, e.jahr].filter(Boolean).join(", "))}</p>
+      <p class="heute-info">${esc(essen ? wo(e) : [w(e.genre), e.jahr].filter(Boolean).join(", "))}</p>
       ${e.minuten ? `<p class="heute-info">${dauer(e.minuten)}</p>` : ""}
-      ${essen && e.empfehlung ? `<p class="heute-empf"><b>Bestell:</b> ${esc(e.empfehlung)}</p>` : ""}
+      ${essen && e.empfehlung ? `<p class="heute-empf"><b>${t("bestell")}</b> ${esc(L(e, "empfehlung"))}</p>` : ""}
     </div>
     <div class="heute-knoepfe">
-      <button class="knopf gold" data-oeffnen="${esc(e.id)}">Ansehen</button>
-      <button class="knopf leise" data-anderer="${art}">Was anderes</button>
+      <button class="knopf gold" data-oeffnen="${esc(e.id)}">${t("ansehen")}</button>
+      <button class="knopf leise" data-anderer="${art}">${t("wasAnderes")}</button>
     </div>`;
 }
 
@@ -143,7 +217,7 @@ const pin = (e, radius) => L.circleMarker([e.lat, e.lng], {
 });
 let karteObj, punkte;
 function zeigeKarte(treffer) {
-  if (!window.L) { $("#karte").textContent = "Die Karte konnte nicht geladen werden. Prüfe deine Internetverbindung."; return; }
+  if (!window.L) { $("#karte").textContent = t("karteFehler"); return; }
   if (!karteObj) {
     karteObj = L.map("karte").setView([52.52, 13.405], 12);
     kachelnLayer().addTo(karteObj);
@@ -153,7 +227,7 @@ function zeigeKarte(treffer) {
   punkte.clearLayers();
   const mitOrt = treffer.filter((e) => e.lat && e.lng);
   mitOrt.forEach((e) => pin(e, 10)
-    .bindPopup(`<span class="titel">${esc(e.titel)}</span>${esc(wo(e))}${e.empfehlung ? `<br><b>Empfehlung:</b> ${esc(e.empfehlung)}` : ""}<br><button data-oeffnen="${esc(e.id)}">Ansehen</button>`)
+    .bindPopup(`<span class="titel">${esc(e.titel)}</span>${esc(wo(e))}${e.empfehlung ? `<br><b>${t("empfehlung")}</b> ${esc(L(e, "empfehlung"))}` : ""}<br><button data-oeffnen="${esc(e.id)}">${t("ansehen")}</button>`)
     .addTo(punkte));
   if (mitOrt.length) karteObj.fitBounds(mitOrt.map((e) => [e.lat, e.lng]), { padding: [30, 30], maxZoom: 15 });
 }
@@ -163,7 +237,8 @@ let posterLaeuft = false;
 async function ladePoster(treffer) {
   if (posterLaeuft) return;
   posterLaeuft = true;
-  for (const e of treffer.filter((e) => e.art !== "essen" && !e.bild && !(e.id in poster))) {
+  // bild: "" in data.js = absichtlich Text-Poster (z. B. wenn Wikipedia nur ein Logo hat)
+  for (const e of treffer.filter((e) => e.art !== "essen" && !("bild" in e) && !(e.id in poster))) {
     const q = `${e.titel} ${e.jahr || ""} ${e.art === "serie" ? "TV series" : "film"}`;
     try {
       const r = await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(q)}&prop=pageimages&piprop=thumbnail&pithumbsize=300&pilicense=any`);
@@ -180,17 +255,19 @@ async function ladePoster(treffer) {
 // Detailseite
 let detailKarte;
 function hakenKnopfText(e) {
-  return erledigt.has(e.id) ? `✓ ${verb(e)}` : `Als ${verb(e).toLowerCase()} markieren`;
+  return erledigt.has(e.id) ? `✓ ${verb(e)}` : t("markieren")(verb(e));
 }
 function faktenHtml(e) {
-  const zeilen = [["Regie", e.regie], ["Idee", e.idee], ["Länge", dauer(e.minuten)], ["Staffeln", e.staffeln], ["Folgen", e.folgen], ["Mit", e.besetzung]].filter(([, v]) => v);
-  return zeilen.length ? `<dl class="fakten">${zeilen.map(([k, v]) => `<div${k === "Mit" ? ' class="breit"' : ""}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
+  const zeilen = [["regie", e.regie], ["idee", e.idee], ["laenge", dauer(e.minuten)], ["staffeln", e.staffeln], ["folgen", e.folgen], ["mit", e.besetzung]].filter(([, v]) => v);
+  return zeilen.length ? `<dl class="fakten">${zeilen.map(([k, v]) => `<div${k === "mit" ? ' class="breit"' : ""}><dt>${t(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
 }
+let offenId = null;
 function oeffne(id) {
   const e = finde(id);
   if (!e) return;
+  offenId = id;
   const essen = e.art === "essen", src = bildVon(e);
-  const marken = [ARTEN[e.art], e.genre, e.jahr, e.kueche, e.bezirk].filter(Boolean).map((m) => `<span class="marke">${esc(m)}</span>`).join("");
+  const marken = [t("arten")[e.art], w(e.genre), e.jahr, w(e.kueche), e.bezirk].filter(Boolean).map((m) => `<span class="marke">${esc(m)}</span>`).join("");
   const kopf = `<div><div class="marken">${marken}</div><h2 id="detail-titel">${esc(e.titel)}</h2></div>`;
   $("#detail-inhalt").innerHTML = `
     ${essen && e.lat ? `<div id="detail-karte" class="detail-karte"></div>` : ""}
@@ -198,19 +275,19 @@ function oeffne(id) {
       ? `<div class="held ohne-bild">${kopf}</div>`
       : `<div class="held">${src ? `<img class="held-unschaerfe" src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : ""}${posterHtml(e)}${kopf}</div>`}
     <div class="detail-koerper">
-      ${e.empfehlung ? `<div class="empfehlung"><p class="empfehlung-titel">Meine Empfehlung</p><p>${esc(e.empfehlung)}</p></div>` : ""}
-      ${e.notiz ? `<p class="notiz">${esc(e.notiz)}</p>` : ""}
+      ${e.empfehlung ? `<div class="empfehlung"><p class="empfehlung-titel">${t("meineEmpfehlung")}</p><p>${esc(L(e, "empfehlung"))}</p></div>` : ""}
+      ${e.notiz ? `<p class="notiz">${esc(L(e, "notiz"))}</p>` : ""}
       ${faktenHtml(e)}
-      ${e.info ? `<p class="info">${esc(e.info)}</p>` : ""}
+      ${L(e, "info") ? `<p class="info">${esc(L(e, "info"))}</p>` : ""}
       ${e.adresse ? `<p class="adresse">📍 ${esc(e.adresse)}, ${esc(e.bezirk || "Berlin")}</p>` : ""}
       <div class="aktionen">
         <button class="knopf" data-haken="${esc(e.id)}" aria-pressed="${erledigt.has(e.id)}">${hakenKnopfText(e)}</button>
-        <a class="knopf gold" href="${esc(link(e))}" target="_blank" rel="noopener">${essen ? "In Maps öffnen" : "Wo streamen?"}</a>
+        <a class="knopf gold" href="${esc(link(e))}" target="_blank" rel="noopener">${essen ? t("maps") : t("streamen")}</a>
         ${essen ? "" : `<a class="knopf" href="${esc(trailerLink(e))}" target="_blank" rel="noopener">▶ Trailer</a>`}
-        ${e.wiki ? `<a class="knopf leise" href="${esc(e.wiki)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}
-        <button class="knopf leise" data-teilen>Link teilen</button>
+        ${L(e, "wiki") ? `<a class="knopf leise" href="${esc(L(e, "wiki"))}" target="_blank" rel="noopener">Wikipedia</a>` : ""}
+        <button class="knopf leise" data-teilen>${t("teilen")}</button>
       </div>
-      ${e.info && e.wiki ? `<p class="quelle">Beschreibung: Wikipedia, CC BY-SA 4.0</p>` : ""}
+      ${L(e, "info") && L(e, "wiki") ? `<p class="quelle">${t("quelle")}</p>` : ""}
     </div>`;
   document.title = `${e.titel} – Kräuter Liste`;
   const d = $("#detail-dialog");
@@ -240,6 +317,7 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 $("#detail-dialog").addEventListener("close", () => {
+  offenId = null;
   if (detailKarte) { detailKarte.remove(); detailKarte = null; }
   document.title = "Kräuter Liste";
   if (location.hash) {
@@ -255,30 +333,36 @@ function wuerfeln() {
   const offen = sichtbar().filter((e) => !erledigt.has(e.id));
   if (!offen.length) {
     zuletzt = null;
-    $("#zufall-bild").innerHTML = "";
-    $("#zufall-art").textContent = "Alles erledigt";
-    $("#zufall-titel").textContent = "Nichts mehr offen";
-    $("#zufall-info").textContent = "Wähle eine andere Kategorie.";
   } else {
     const pool = offen.length > 1 ? offen.filter((e) => e.id !== zuletzt?.id) : offen;
-    const e = (zuletzt = pool[Math.floor(Math.random() * pool.length)]);
-    $("#zufall-bild").innerHTML = e.art === "essen" || !bildVon(e) ? "" : posterHtml(e);
-    $("#zufall-art").textContent = e.art === "essen" ? "Heute isst du" : "Heute schaust du";
-    $("#zufall-titel").textContent = e.titel;
-    $("#zufall-info").textContent = e.art === "essen"
-      ? (e.empfehlung ? `Bestell: ${e.empfehlung}` : wo(e))
-      : [e.genre, e.jahr].filter(Boolean).join(", ");
+    zuletzt = pool[Math.floor(Math.random() * pool.length)];
   }
-  $("#zufall-details").hidden = !zuletzt;
+  zeigeTicket();
   const d = $("#zufall-dialog");
   if (!d.open) d.showModal();
+}
+function zeigeTicket() {
+  const e = zuletzt;
+  $("#zufall-details").hidden = !e;
+  $("#zufall-bild").innerHTML = !e || e.art === "essen" || !bildVon(e) ? "" : posterHtml(e);
+  if (!e) {
+    $("#zufall-art").textContent = t("allesErledigt");
+    $("#zufall-titel").textContent = t("nichtsOffen");
+    $("#zufall-info").textContent = t("andereKategorie");
+    return;
+  }
+  $("#zufall-art").textContent = e.art === "essen" ? t("heuteIsst") : t("heuteSchaust");
+  $("#zufall-titel").textContent = e.titel;
+  $("#zufall-info").textContent = e.art === "essen"
+    ? (e.empfehlung ? `${t("bestell")} ${L(e, "empfehlung")}` : wo(e))
+    : [w(e.genre), e.jahr].filter(Boolean).join(", ");
 }
 
 // Export: komplette data.js zum Hochladen auf GitHub
 function exportiere() {
-  const felder = ["art", "titel", "jahr", "genre", "bezirk", "kueche", "notiz", "adresse", "empfehlung", "info", "wiki", "bild", "lat", "lng", "regie", "idee", "besetzung", "minuten", "staffeln", "folgen", "erledigt"];
-  const zeilen = alle().map((e) => ({ ...e, erledigt: erledigt.has(e.id) || undefined })).map((e) => "  { " + felder.filter((f) => e[f] !== undefined && e[f] !== "").map((f) => `${f}: ${JSON.stringify(e[f])}`).join(", ") + " },");
-  const text = "// Die Kräuter Liste. Neue Einträge einfach nach demselben Muster ergänzen.\n// art: \"film\" | \"serie\" | \"essen\". bild, lat und lng sind optional (Poster werden sonst automatisch gesucht).\n// info/wiki: Beschreibung aus der deutschen Wikipedia (CC BY-SA 4.0). empfehlung: deine Empfehlung (Restaurants).\n// regie/idee/besetzung/minuten/staffeln/folgen: Fakten für die Detailseite (Quelle: Wikipedia/Wikidata).\n// erledigt: true = schon gesehen/gegessen (gilt auf allen Geräten).\nwindow.KRAEUTER = [\n" + zeilen.join("\n") + "\n];\n";
+  const felder = ["art", "titel", "jahr", "genre", "bezirk", "kueche", "notiz", "notiz_en", "adresse", "empfehlung", "empfehlung_en", "info", "wiki", "info_en", "wiki_en", "bild", "lat", "lng", "regie", "idee", "besetzung", "minuten", "staffeln", "folgen", "erledigt"];
+  const zeilen = alle().map((e) => ({ ...e, erledigt: erledigt.has(e.id) || undefined })).map((e) => "  { " + felder.filter((f) => e[f] !== undefined && (e[f] !== "" || f === "bild")).map((f) => `${f}: ${JSON.stringify(e[f])}`).join(", ") + " },");
+  const text = "// Die Kräuter Liste. Neue Einträge einfach nach demselben Muster ergänzen.\n// art: \"film\" | \"serie\" | \"essen\". bild, lat und lng sind optional (Poster werden sonst automatisch gesucht).\n// info/wiki: Beschreibung aus der deutschen Wikipedia (CC BY-SA 4.0). empfehlung: deine Empfehlung (Restaurants).\n// info_en/wiki_en/notiz_en/empfehlung_en: englische Fassung (Umschalter DE/EN).\n// regie/idee/besetzung/minuten/staffeln/folgen: Fakten für die Detailseite (Quelle: Wikipedia/Wikidata).\n// erledigt: true = schon gesehen/gegessen (gilt auf allen Geräten).\nwindow.KRAEUTER = [\n" + zeilen.join("\n") + "\n];\n";
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type: "text/javascript" })), download: "data.js" });
   a.click();
   URL.revokeObjectURL(a.href);
@@ -324,8 +408,8 @@ document.addEventListener("click", async (ev) => {
     if (navigator.share) {
       try { await navigator.share({ title: titel, url: location.href }); } catch {} // abgebrochen: nichts tun
     } else {
-      try { await navigator.clipboard.writeText(location.href); teilen.textContent = "Link kopiert"; }
-      catch { teilen.textContent = "Kopieren ging nicht, nimm den Link aus der Adresszeile"; }
+      try { await navigator.clipboard.writeText(location.href); teilen.textContent = t("kopiert"); }
+      catch { teilen.textContent = t("nichtKopiert"); }
     }
   }
 });
@@ -345,22 +429,15 @@ for (const d of document.querySelectorAll("dialog:not(.tour)")) {
 }
 
 // Einführung beim ersten Besuch
-const tourSchritte = [
-  [null, "Willkommen!", "Hier stehen alle Filme, Serien und Restaurants aus der Kräuter Liste. Ich zeig dir kurz, wie alles funktioniert."],
-  [".reiter", "Kategorien", "Unten wechselst du zwischen Filmen, Serien, Essen und der Karte mit allen Restaurants."],
-  ["#liste > li", "Antippen für mehr", "Tipp auf ein Poster oder Restaurant. Dann öffnet sich eine eigene Seite mit Infos, Empfehlung, Streaming- oder Maps-Link und Link zum Teilen."],
-  ["#liste .haken", "Abhaken", "Schon gesehen oder gegessen? Tipp auf den Haken. Abgehakte bleiben sichtbar und rutschen ans Ende."],
-  ["#zufall-knopf", "Zufall", "Keine Idee? Der Würfel sucht etwas aus, das du noch nicht abgehakt hast."],
-  [".suche", "Suchen", "Such nach Titel, Genre, Bezirk oder Küche. Darunter kannst du nach Genre oder Bezirk filtern."],
-];
+const tourSchritte = [null, ".reiter", "#liste > li", "#liste .haken", "#zufall-knopf", ".suche"]; // Texte: TEXT.*.tour
 let tourIndex = 0;
 function tourZeige() {
-  const [sel, titel, text] = tourSchritte[tourIndex];
+  const sel = tourSchritte[tourIndex], [titel, text] = t("tour")[tourIndex];
   const ziel = sel && $(sel);
-  $("#tour-schritt").textContent = `${tourIndex + 1} von ${tourSchritte.length}`;
+  $("#tour-schritt").textContent = t("schritt")(tourIndex + 1, tourSchritte.length);
   $("#tour-titel").textContent = titel;
   $("#tour-text").textContent = text;
-  $("#tour-weiter").textContent = tourIndex === tourSchritte.length - 1 ? "Los geht’s" : "Weiter";
+  $("#tour-weiter").textContent = tourIndex === tourSchritte.length - 1 ? t("losgehts") : t("weiter");
   const loch = $("#tour-loch"), karte = $("#tour-karte");
   loch.classList.toggle("ohne", !ziel);
   karte.style.top = karte.style.bottom = "";
@@ -390,6 +467,18 @@ $("#tour-dialog").addEventListener("close", () => { speichere("kl-tour", true); 
 $("#tour-knopf").addEventListener("click", starteTour);
 addEventListener("resize", () => { if ($("#tour-dialog").open) tourZeige(); });
 
+$("#sprache-knopf").addEventListener("click", () => {
+  sprache = sprache === "de" ? "en" : "de";
+  speichere("kl-sprache", sprache);
+  wendeSpracheAn();
+  render();
+  if (offenId) oeffne(offenId);
+  if ($("#zufall-dialog").open) zeigeTicket();
+  if ($("#tour-dialog").open) tourZeige();
+  if (karteObj) karteObj.closePopup(); // offenes Popup hätte noch die alte Sprache
+});
+
+wendeSpracheAn();
 render();
 route(); // geteilter Link: direkt den Eintrag öffnen
 if (!lade("kl-tour", false) && !$("#detail-dialog").open) starteTour();

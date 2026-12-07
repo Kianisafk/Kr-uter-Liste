@@ -27,6 +27,9 @@ h1, h2, .titel { font-weight: 800; font-stretch: 62%; font-variation-settings: "
 
 /* Kopf */
 .kopf { max-width: 72rem; margin-inline: auto; padding: 1.5rem 1rem .5rem; }
+.kopf-zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; }
+.sprache { margin-left: auto; align-self: center; padding: .35rem .75rem; border: 1px solid var(--vorhang); border-radius: 999px; background: var(--samt); color: var(--leinwand); font-weight: 700; font-size: .875rem; }
+.signatur { margin: 0; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; font-size: clamp(1rem, 4vw, 1.5rem); line-height: 1; color: var(--gold); }
 .kopf h1 { margin: 0; font-size: clamp(2.75rem, 12vw, 5rem); color: var(--leinwand); }
 .fortschritt { margin: .5rem 0 1rem; }
 .zaehler { margin: 0 0 .4rem; color: var(--dunst); }
@@ -101,7 +104,7 @@ div.poster { padding: .75rem; font-weight: 800; font-stretch: 62%; font-variatio
 .leer { color: var(--dunst); padding: 2rem 0; }
 .fuss { margin: 3rem 0 2rem; padding-top: 1.25rem; border-top: 1px solid var(--vorhang); color: var(--dunst); font-size: .875rem; }
 .fuss p { margin: 0 0 .75rem; max-width: 60ch; }
-.fuss .signatur { margin: 2.5rem 0 0; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; font-size: 1.75rem; line-height: 1; color: var(--gold); }
+
 
 /* Karte, dunkel eingefärbt */
 .karte { height: calc(100dvh - var(--leiste) - 15rem); min-height: 20rem; border-radius: .9rem; border: 1px solid var(--vorhang); }
@@ -140,6 +143,7 @@ div.poster { padding: .75rem; font-weight: 800; font-stretch: 62%; font-variatio
   background: rgb(23 20 46 / .92); backdrop-filter: blur(12px); border-top: 1px solid var(--vorhang);
 }
 .reiter button { border: 0; background: none; display: grid; place-content: center; justify-items: center; gap: .1rem; font-size: .75rem; color: var(--dunst); }
+.reiter button b { font-weight: inherit; }
 .reiter button span { font-size: 1.35rem; line-height: 1; filter: grayscale(1); opacity: .7; }
 .reiter button[aria-current="page"] { color: var(--gold); font-weight: 700; }
 .reiter button[aria-current="page"] span { filter: none; opacity: 1; }
