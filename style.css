@@ -101,6 +101,7 @@ div.poster { padding: .75rem; font-weight: 800; font-stretch: 62%; font-variatio
 .leer { color: var(--dunst); padding: 2rem 0; }
 .fuss { margin: 3rem 0 2rem; padding-top: 1.25rem; border-top: 1px solid var(--vorhang); color: var(--dunst); font-size: .875rem; }
 .fuss p { margin: 0 0 .75rem; max-width: 60ch; }
+.fuss .signatur { margin: 2.5rem 0 0; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; font-size: 1.75rem; line-height: 1; color: var(--gold); }
 
 /* Karte, dunkel eingefärbt */
 .karte { height: calc(100dvh - var(--leiste) - 15rem); min-height: 20rem; border-radius: .9rem; border: 1px solid var(--vorhang); }
