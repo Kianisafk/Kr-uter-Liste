@@ -69,7 +69,7 @@ const WOERTER_EN = {
   Bosnisch: "Bosnian", Japanisch: "Japanese", Chinesisch: "Chinese", Bäckerei: "Bakery", Vietnamesisch: "Vietnamese",
 };
 const w = (wort) => (sprache === "en" && WOERTER_EN[wort]) || wort;
-const L = (e, k) => (sprache === "en" && e[k + "_en"]) || e[k]; // Feld in der gewählten Sprache (info, wiki, notiz, empfehlung)
+const inSprache = (e, k) => (sprache === "en" && e[k + "_en"]) || e[k]; // Feld in der gewählten Sprache (info, wiki, notiz, empfehlung)
 function wendeSpracheAn() {
   document.documentElement.lang = sprache;
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
@@ -108,7 +108,7 @@ function sichtbar() {
   return alle()
     .filter((e) => e.art === art)
     .filter((e) => !zustand.filter || e[feld] === zustand.filter)
-    .filter((e) => !q || [e.titel, e.genre, w(e.genre), e.bezirk, e.kueche, w(e.kueche), L(e, "notiz"), e.adresse, L(e, "empfehlung"), L(e, "info"), e.regie, e.idee, e.besetzung].join(" ").toLowerCase().includes(q))
+    .filter((e) => !q || [e.titel, e.genre, w(e.genre), e.bezirk, e.kueche, w(e.kueche), inSprache(e, "notiz"), e.adresse, inSprache(e, "empfehlung"), inSprache(e, "info"), e.regie, e.idee, e.besetzung].join(" ").toLowerCase().includes(q))
     .sort((a, b) => erledigt.has(a.id) - erledigt.has(b.id));
 }
 
@@ -135,7 +135,7 @@ function eintragHtml(e) {
       <button class="oeffnen" data-oeffnen="${esc(e.id)}">
         <span class="titel">${esc(e.titel)}</span>
         <span class="unter">${esc(wo(e))}</span>
-        ${e.empfehlung ? `<span class="empf"><b>${t("empfehlung")}</b> ${esc(L(e, "empfehlung"))}</span>` : ""}
+        ${e.empfehlung ? `<span class="empf"><b>${t("empfehlung")}</b> ${esc(inSprache(e, "empfehlung"))}</span>` : ""}
       </button>${hakenHtml(e)}</li>`;
   }
   return `<li class="kachel ${fertig}">
@@ -200,7 +200,7 @@ function zeigeHeute(art, karte) {
       <h2>${esc(e.titel)}</h2>
       <p class="heute-info">${esc(essen ? wo(e) : [w(e.genre), e.jahr].filter(Boolean).join(", "))}</p>
       ${e.minuten ? `<p class="heute-info">${dauer(e.minuten)}</p>` : ""}
-      ${essen && e.empfehlung ? `<p class="heute-empf"><b>${t("bestell")}</b> ${esc(L(e, "empfehlung"))}</p>` : ""}
+      ${essen && e.empfehlung ? `<p class="heute-empf"><b>${t("bestell")}</b> ${esc(inSprache(e, "empfehlung"))}</p>` : ""}
     </div>
     <div class="heute-knoepfe">
       <button class="knopf gold" data-oeffnen="${esc(e.id)}">${t("ansehen")}</button>
@@ -227,7 +227,7 @@ function zeigeKarte(treffer) {
   punkte.clearLayers();
   const mitOrt = treffer.filter((e) => e.lat && e.lng);
   mitOrt.forEach((e) => pin(e, 10)
-    .bindPopup(`<span class="titel">${esc(e.titel)}</span>${esc(wo(e))}${e.empfehlung ? `<br><b>${t("empfehlung")}</b> ${esc(L(e, "empfehlung"))}` : ""}<br><button data-oeffnen="${esc(e.id)}">${t("ansehen")}</button>`)
+    .bindPopup(`<span class="titel">${esc(e.titel)}</span>${esc(wo(e))}${e.empfehlung ? `<br><b>${t("empfehlung")}</b> ${esc(inSprache(e, "empfehlung"))}` : ""}<br><button data-oeffnen="${esc(e.id)}">${t("ansehen")}</button>`)
     .addTo(punkte));
   if (mitOrt.length) karteObj.fitBounds(mitOrt.map((e) => [e.lat, e.lng]), { padding: [30, 30], maxZoom: 15 });
 }
@@ -275,19 +275,19 @@ function oeffne(id) {
       ? `<div class="held ohne-bild">${kopf}</div>`
       : `<div class="held">${src ? `<img class="held-unschaerfe" src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : ""}${posterHtml(e)}${kopf}</div>`}
     <div class="detail-koerper">
-      ${e.empfehlung ? `<div class="empfehlung"><p class="empfehlung-titel">${t("meineEmpfehlung")}</p><p>${esc(L(e, "empfehlung"))}</p></div>` : ""}
-      ${e.notiz ? `<p class="notiz">${esc(L(e, "notiz"))}</p>` : ""}
+      ${e.empfehlung ? `<div class="empfehlung"><p class="empfehlung-titel">${t("meineEmpfehlung")}</p><p>${esc(inSprache(e, "empfehlung"))}</p></div>` : ""}
+      ${e.notiz ? `<p class="notiz">${esc(inSprache(e, "notiz"))}</p>` : ""}
       ${faktenHtml(e)}
-      ${L(e, "info") ? `<p class="info">${esc(L(e, "info"))}</p>` : ""}
+      ${inSprache(e, "info") ? `<p class="info">${esc(inSprache(e, "info"))}</p>` : ""}
       ${e.adresse ? `<p class="adresse">📍 ${esc(e.adresse)}, ${esc(e.bezirk || "Berlin")}</p>` : ""}
       <div class="aktionen">
         <button class="knopf" data-haken="${esc(e.id)}" aria-pressed="${erledigt.has(e.id)}">${hakenKnopfText(e)}</button>
         <a class="knopf gold" href="${esc(link(e))}" target="_blank" rel="noopener">${essen ? t("maps") : t("streamen")}</a>
         ${essen ? "" : `<a class="knopf" href="${esc(trailerLink(e))}" target="_blank" rel="noopener">▶ Trailer</a>`}
-        ${L(e, "wiki") ? `<a class="knopf leise" href="${esc(L(e, "wiki"))}" target="_blank" rel="noopener">Wikipedia</a>` : ""}
+        ${inSprache(e, "wiki") ? `<a class="knopf leise" href="${esc(inSprache(e, "wiki"))}" target="_blank" rel="noopener">Wikipedia</a>` : ""}
         <button class="knopf leise" data-teilen>${t("teilen")}</button>
       </div>
-      ${L(e, "info") && L(e, "wiki") ? `<p class="quelle">${t("quelle")}</p>` : ""}
+      ${inSprache(e, "info") && inSprache(e, "wiki") ? `<p class="quelle">${t("quelle")}</p>` : ""}
     </div>`;
   document.title = `${e.titel} – Kräuter Liste`;
   const d = $("#detail-dialog");
@@ -354,7 +354,7 @@ function zeigeTicket() {
   $("#zufall-art").textContent = e.art === "essen" ? t("heuteIsst") : t("heuteSchaust");
   $("#zufall-titel").textContent = e.titel;
   $("#zufall-info").textContent = e.art === "essen"
-    ? (e.empfehlung ? `${t("bestell")} ${L(e, "empfehlung")}` : wo(e))
+    ? (e.empfehlung ? `${t("bestell")} ${inSprache(e, "empfehlung")}` : wo(e))
     : [w(e.genre), e.jahr].filter(Boolean).join(", ");
 }
 
