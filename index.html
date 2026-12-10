@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="style.css?v=2026-12-08a">
+  <link rel="stylesheet" href="style.css?v=2026-12-10a">
 </head>
 <body>
   <header class="kopf">
@@ -33,6 +33,10 @@
       <input id="suche" type="search" placeholder="Suchen …" data-i18n-ph="suchen-ph" autocomplete="off">
     </label>
     <div class="filter" id="filter" aria-label="Filter" data-i18n-aria="filter"></div>
+    <div class="werkzeuge" id="werkzeuge">
+      <label class="sortieren"><span data-i18n="sortieren">Sortieren</span><select id="sortierung"></select></label>
+      <button class="schalter" id="ausblenden-knopf" type="button" aria-pressed="false" data-i18n="ausblenden">Abgehakte ausblenden</button>
+    </div>
   </header>
 
   <main>
@@ -42,6 +46,7 @@
     <p id="leer" class="leer" hidden></p>
     <footer class="fuss" id="fuss">
       <p data-i18n="fuss">Abgehakt wird nur in diesem Browser gespeichert.</p>
+      <button class="knopf leise" id="mitnehmen-knopf" data-i18n="mitnehmen">Haken auf anderes Gerät mitnehmen</button>
       <button class="knopf leise" id="export-knopf" data-i18n="export">Liste exportieren (data.js)</button>
       <button class="knopf leise" id="tour-knopf" data-i18n="tour-nochmal">Einführung nochmal ansehen</button>
     </footer>
@@ -77,6 +82,18 @@
     </div>
   </dialog>
 
+  <dialog id="import-dialog" class="ticket" aria-labelledby="import-titel">
+    <div class="ticket-text">
+      <p class="ticket-art">✓</p>
+      <h2 id="import-titel" data-i18n="importTitel">Haken übernehmen?</h2>
+      <p class="ticket-info" id="import-text"></p>
+    </div>
+    <div class="ticket-knoepfe">
+      <button class="knopf gold" id="import-ja" data-i18n="uebernehmen">Übernehmen</button>
+      <button class="knopf leise" id="import-nein" data-i18n="abbrechen">Abbrechen</button>
+    </div>
+  </dialog>
+
   <dialog id="tour-dialog" class="tour" aria-labelledby="tour-titel">
     <div class="tour-loch" id="tour-loch"></div>
     <div class="tour-karte" id="tour-karte">
@@ -91,7 +108,7 @@
   </dialog>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="data.js?v=2026-12-08a"></script>
-  <script src="app.js?v=2026-12-08a"></script>
+  <script src="data.js?v=2026-12-10a"></script>
+  <script src="app.js?v=2026-12-10a"></script>
 </body>
 </html>

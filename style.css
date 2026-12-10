@@ -48,6 +48,21 @@ h1, h2, .titel { font-weight: 800; font-stretch: 62%; font-variation-settings: "
   padding: .3rem .85rem; font-size: .875rem; color: var(--dunst);
 }
 .filter button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--nacht); font-weight: 700; }
+.werkzeuge { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem 0 .25rem; }
+.sortieren { display: flex; align-items: center; gap: .5rem; color: var(--dunst); font-size: .875rem; }
+.sortieren select {
+  appearance: none; border: 1px solid var(--vorhang); border-radius: 999px; background-color: var(--samt); color: var(--leinwand);
+  padding: .3rem 2rem .3rem .85rem; font-size: .875rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--dunst) 50%), linear-gradient(135deg, var(--dunst) 50%, transparent 50%);
+  background-position: right 1rem center, right .7rem center; background-size: .3rem .3rem; background-repeat: no-repeat;
+}
+.schalter { border: 1px dashed var(--vorhang); background: none; border-radius: 999px; padding: .3rem .85rem; font-size: .875rem; color: var(--dunst); }
+.schalter[aria-pressed="true"] { border-style: solid; border-color: var(--gold); color: var(--gold); font-weight: 700; }
+.schalter[aria-pressed="true"]::before { content: "✓ "; }
+.neu-schild { display: inline-block; border-radius: 999px; background: var(--gold); color: var(--nacht); font-weight: 800; font-size: .75rem; line-height: 1; padding: .3rem .55rem; letter-spacing: .02em; font-stretch: 100%; font-variation-settings: "wdth" 100; vertical-align: middle; }
+.kachel .neu-schild { position: absolute; z-index: 1; top: .6rem; left: .6rem; box-shadow: 0 .2rem .6rem rgb(0 0 0 / .4); }
+.lokal .titel .neu-schild { margin-left: .4rem; }
+.stern-wert { color: var(--gold); font-weight: 700; white-space: nowrap; margin-left: .35rem; }
 
 main { max-width: 72rem; margin-inline: auto; padding: .75rem 1rem 0; }
 
@@ -182,6 +197,13 @@ dialog::backdrop { background: rgb(10 8 24 / .7); }
 .info { margin: 0 0 1.25rem; opacity: .88; max-width: 62ch; line-height: 1.6; }
 .adresse { margin: 0 0 1.25rem; color: var(--dunst); }
 .aktionen { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.bewertung { margin: 0 0 1.25rem; }
+.bewertung-titel { margin: 0 0 .2rem; color: var(--dunst); font-size: .875rem; }
+.sterne { display: flex; gap: .1rem; }
+.sterne button { min-width: 2.75rem; min-height: 2.75rem; border: 0; background: none; padding: 0; font-size: 2rem; line-height: 1; color: var(--vorhang); transition: color .15s, transform .15s; }
+.sterne button.an { color: var(--gold); }
+.sterne button:active { transform: scale(1.2); }
+@media (prefers-reduced-motion: reduce) { .sterne button { transition: none; } }
 .quelle { font-size: .75rem; color: var(--dunst); margin: 0; }
 
 /* Zufall: Kinokarte */
